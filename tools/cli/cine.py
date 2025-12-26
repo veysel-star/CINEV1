@@ -1,0 +1,144 @@
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DURUM_PATH = REPO_ROOT / "DURUM.json"
+DEFAULT_PROJECTS_DIR = REPO_ROOT / "projects"
+
+
+def load_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"ERROR: File not found: {path}", file=sys.stderr)
+        sys.exit(1)
+    except json.JSONDecodeError as e:
+        print(f"ERROR: Invalid JSON in {path}: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+def save_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def get_active_project(durum: dict) -> str:
+    ps = durum.get("project_state", {})
+    ap = ps.get("active_project")
+    if not ap:
+        print("ERROR: active_project is null/empty in DURUM.json", file=sys.stderr)
+        sys.exit(1)
+    return ap
+
+
+def cmd_status(_: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    focus = durum.get("current_focus", {})
+    print("CINEV1 STATUS")
+    print(f"- repo: {REPO_ROOT}")
+    print(f"- active_project: {durum.get('project_state', {}).get('active_project')}")
+    print(f"- phase: {focus.get('phase')}")
+    print(f"- milestone: {focus.get('milestone')}")
+
+
+def cmd_list_shots(_: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    shots_dir = DEFAULT_PROJECTS_DIR / project / "shots"
+    if not shots_dir.exists():
+        print(f"ERROR: shots dir not found: {shots_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    shots = sorted([p.name for p in shots_dir.iterdir() if p.is_dir() and p.name.startswith("SH")])
+    if not shots:
+        print("(no shots)")
+        return
+    for s in shots:
+        print(s)
+
+
+def bump_version(shot_id: str) -> Path:
+    # Pure Python version bump (no PowerShell dependency)
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shot_base = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id
+    if not shot_base.exists():
+        raise RuntimeError(f"Shot not found: {shot_base}")
+
+    outputs = shot_base / "outputs"
+    outputs.mkdir(parents=True, exist_ok=True)
+
+    versions = sorted([p.name for p in outputs.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5])
+    if not versions:
+        raise RuntimeError(f"No existing versions found in: {outputs}")
+
+    last = versions[-1]  # e.g. v0002
+    last_num = int(last[1:])
+    new_ver = f"v{last_num+1:04d}"
+
+    new_path = outputs / new_ver
+    frames = new_path / "frames"
+    frames.mkdir(parents=True, exist_ok=True)
+
+    (new_path / "README.lock").write_text(
+        f"{new_ver} is created because previous versions are immutable.\nDo not edit older versions.\n",
+        encoding="utf-8",
+    )
+    (new_path / "qc.json").write_text(
+        json.dumps(
+            {"shot_id": shot_id, "version": new_ver, "status": "not_rendered", "checks": []},
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return new_path
+
+
+def cmd_bump(args: argparse.Namespace) -> None:
+    try:
+        created = bump_version(args.shot_id)
+        print(f"Created: {created}")
+    except Exception as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+def cmd_set_focus(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    durum.setdefault("current_focus", {})
+    durum["current_focus"]["phase"] = args.phase
+    durum["current_focus"]["milestone"] = args.milestone
+    save_json(DURUM_PATH, durum)
+    print("Updated DURUM.json current_focus.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_status = sub.add_parser("status", help="Show current status from DURUM.json")
+    p_status.set_defaults(func=cmd_status)
+
+    p_list = sub.add_parser("list-shots", help="List shots in active project")
+    p_list.set_defaults(func=cmd_list_shots)
+
+    p_bump = sub.add_parser("bump", help="Create next output version for a shot")
+    p_bump.add_argument("shot_id", help="e.g. SH001")
+    p_bump.set_defaults(func=cmd_bump)
+
+    p_focus = sub.add_parser("set-focus", help="Update DURUM.json current_focus phase/milestone")
+    p_focus.add_argument("phase", help="e.g. FAZ_3")
+    p_focus.add_argument("milestone", help="e.g. outputs_lock_created")
+    p_focus.set_defaults(func=cmd_set_focus)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

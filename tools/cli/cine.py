@@ -314,6 +314,40 @@ def cmd_audio_bump(args: argparse.Namespace) -> None:
 
     print(f"Created: {out_dir}")
 
+def cmd_finalize_audio(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shot_id = args.shot_id
+    vers = audio_versions(project, shot_id)
+    if not vers:
+        print(f"ERROR: no audio versions for {shot_id}", file=sys.stderr)
+        sys.exit(1)
+
+    latest = vers[-1]
+    audio_dir = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "audio" / latest
+
+    qc_path = audio_dir / "audio_qc.json"
+    if not qc_path.exists():
+        print(f"ERROR: audio_qc.json not found: {qc_path}", file=sys.stderr)
+        sys.exit(1)
+
+    qc = load_json(qc_path)
+    status = qc.get("status")
+    if status != "fixed":
+        print(f"ERROR: cannot finalize audio. {shot_id} {latest} status is '{status}', expected 'fixed'.", file=sys.stderr)
+        sys.exit(1)
+
+    lock_path = audio_dir / "README.lock"
+    if not lock_path.exists():
+        lock_path.write_text(f"{latest} audio is immutable.\n", encoding="utf-8")
+
+    txt = lock_path.read_text(encoding="utf-8")
+    if "FINAL=true" not in txt:
+        lock_path.write_text(txt.rstrip() + "\nFINAL=true\n", encoding="utf-8")
+
+    print(f"Finalized audio: project={project} shot={shot_id} audio_version={latest}")
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -371,6 +405,11 @@ def main() -> None:
     p_ab = sub.add_parser("audio-bump", help="Create next audio version folder for a shot")
     p_ab.add_argument("shot_id", help="e.g. SH002")
     p_ab.set_defaults(func=cmd_audio_bump)
+
+    p_fa = sub.add_parser("finalize-audio", help="Finalize audio if latest audio_qc status is fixed")
+    p_fa.add_argument("shot_id", help="e.g. SH002")
+    p_fa.set_defaults(func=cmd_finalize_audio)
+
 
     args = parser.parse_args()
     args.func(args)

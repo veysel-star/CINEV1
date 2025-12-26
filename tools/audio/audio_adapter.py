@@ -43,6 +43,10 @@ def simulate_audio(project: str, shot_id: str, audio_version: str, status: str) 
 
     out_dir = init_audio_version(project, shot_id, audio_version)
 
+    lock_path = out_dir / "README.lock"
+    if lock_path.exists() and "FINAL=true" in lock_path.read_text(encoding="utf-8"):
+        raise RuntimeError(f"Audio blocked: {project}/{shot_id}/{audio_version} is FINAL and immutable.")
+
     qc_path = out_dir / "audio_qc.json"
     qc = load_json(qc_path) if qc_path.exists() else {
         "shot_id": shot_id,

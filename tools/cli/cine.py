@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import sys
 import subprocess
+import shutil
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DURUM_PATH = REPO_ROOT / "DURUM.json"
@@ -504,6 +506,96 @@ def cmd_mux(args: argparse.Namespace) -> None:
     if res.returncode != 0:
         sys.exit(res.returncode)
 
+def cmd_release(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shot_id = args.shot_id
+    dver = args.version
+
+    # deliverable must exist
+    ddir = DEFAULT_PROJECTS_DIR / project / "deliverables" / shot_id / dver
+    if not ddir.exists():
+        print(f"ERROR: deliverable not found: {ddir}", file=sys.stderr)
+        sys.exit(1)
+
+    # deliverable must be FINAL
+    dlock = ddir / "README.lock"
+    if not dlock.exists() or "FINAL=true" not in dlock.read_text(encoding="utf-8"):
+        print(f"ERROR: deliverable is not FINAL: {ddir}", file=sys.stderr)
+        sys.exit(1)
+
+    # manifest must exist
+    mpath = ddir / "manifest.json"
+    if not mpath.exists():
+        print(f"ERROR: manifest.json not found: {mpath}", file=sys.stderr)
+        sys.exit(1)
+
+    manifest = load_json(mpath)
+
+    # visual FINAL check
+    v_path = Path(manifest["visual"]["path"])
+    v_abs = Path(".") / v_path
+    v_lock = v_abs / "README.lock"
+    if not v_lock.exists() or "FINAL=true" not in v_lock.read_text(encoding="utf-8"):
+        print(f"ERROR: visual is not FINAL: {v_abs}", file=sys.stderr)
+        sys.exit(1)
+
+    # audio FINAL check
+    a_path = Path(manifest["audio"]["path"])
+    a_abs = Path(".") / a_path
+    a_lock = a_abs / "README.lock"
+    if not a_lock.exists() or "FINAL=true" not in a_lock.read_text(encoding="utf-8"):
+        print(f"ERROR: audio is not FINAL: {a_abs}", file=sys.stderr)
+        sys.exit(1)
+
+    # output.mp4 must exist (from mux)
+    mp4 = ddir / "output.mp4"
+    if not mp4.exists():
+        print(f"ERROR: output.mp4 not found. Run mux first: {mp4}", file=sys.stderr)
+        sys.exit(1)
+
+    # create release version folder
+    rel_base = Path(".") / "releases" / project / shot_id
+    rel_base.mkdir(parents=True, exist_ok=True)
+
+    existing = sorted([p.name for p in rel_base.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()])
+    if not existing:
+        rel_ver = "v0001"
+    else:
+        rel_ver = f"v{int(existing[-1][1:]) + 1:04d}"
+
+    rel_dir = rel_base / rel_ver
+    rel_dir.mkdir(parents=True, exist_ok=True)
+
+    # copy artifacts
+    shutil.copy2(ddir / "manifest.json", rel_dir / "deliverable_manifest.json")
+    shutil.copy2(ddir / "package.txt", rel_dir / "package.txt")
+    shutil.copy2(ddir / "output.mp4", rel_dir / "output.mp4")
+
+    release_manifest = {
+        "project": project,
+        "shot_id": shot_id,
+        "release_version": rel_ver,
+        "from_deliverable": {"version": dver, "path": f"projects/{project}/deliverables/{shot_id}/{dver}"},
+        "visual": manifest["visual"],
+        "audio": manifest["audio"],
+        "files": ["deliverable_manifest.json", "package.txt", "output.mp4"],
+        "status": "released"
+    }
+    save_json(rel_dir / "release_manifest.json", release_manifest)
+
+    (rel_dir / "README.lock").write_text(
+        "\n".join([
+            f"release {rel_ver} is immutable.",
+            f"source deliverable: projects/{project}/deliverables/{shot_id}/{dver} (FINAL)",
+            "FINAL=true"
+        ]) + "\n",
+        encoding="utf-8"
+    )
+
+    print(f"Released: releases/{project}/{shot_id}/{rel_ver}")
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -577,6 +669,11 @@ def main() -> None:
     p_mx.add_argument("shot_id", help="e.g. SH002")
     p_mx.add_argument("version", help="deliverable version, e.g. v0002")
     p_mx.set_defaults(func=cmd_mux)
+
+    p_rl = sub.add_parser("release", help="Create immutable release package from FINAL deliverable")
+    p_rl.add_argument("shot_id", help="e.g. SH002")
+    p_rl.add_argument("version", help="deliverable version, e.g. v0002")
+    p_rl.set_defaults(func=cmd_release)
 
     args = parser.parse_args()
     args.func(args)

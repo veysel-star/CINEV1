@@ -1,0 +1,6 @@
+{
+  "shot_id": "SH001",
+  "assets": { "character_ids": ["char_001"], "environment_id": "env_001", "prop_ids": [] },
+  "style_refs": [],
+  "free_text_prompt": "demo02 shot 1"
+}

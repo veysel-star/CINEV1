@@ -144,6 +144,27 @@ def cmd_qc_set(args: argparse.Namespace) -> None:
     save_json(qc_path, qc)
     print(f"Updated: {qc_path}")
 
+def cmd_list_projects(_: argparse.Namespace) -> None:
+    if not DEFAULT_PROJECTS_DIR.exists():
+        print("(no projects)")
+        return
+    projects = sorted([p.name for p in DEFAULT_PROJECTS_DIR.iterdir() if p.is_dir()])
+    for p in projects:
+        print(p)
+
+
+def cmd_set_active(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    proj = args.project_name
+    proj_dir = DEFAULT_PROJECTS_DIR / proj
+    if not proj_dir.exists():
+        print(f"ERROR: project not found: {proj_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    durum.setdefault("project_state", {})
+    durum["project_state"]["active_project"] = proj
+    save_json(DURUM_PATH, durum)
+    print(f"Active project set: {proj}")
 
 
 def main() -> None:
@@ -174,6 +195,13 @@ def main() -> None:
     p_qc.add_argument("version", help="e.g. v0003")
     p_qc.add_argument("status", help="e.g. not_rendered | rendered_with_issues | fixed")
     p_qc.set_defaults(func=cmd_qc_set)
+
+    p_lp = sub.add_parser("list-projects", help="List projects under projects/")
+    p_lp.set_defaults(func=cmd_list_projects)
+
+    p_sa = sub.add_parser("set-active", help="Set active project in DURUM.json")
+    p_sa.add_argument("project_name", help="e.g. demo02")
+    p_sa.set_defaults(func=cmd_set_active)
 
     args = parser.parse_args()
     args.func(args)

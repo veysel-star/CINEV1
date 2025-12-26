@@ -1,0 +1,8 @@
+{
+  "id": "char_001",
+  "name": "Demo02 Character",
+  "type": "character",
+  "tags": ["human"],
+  "notes": "demo02 test character",
+  "references": { "images": [], "style_refs": [] }
+}

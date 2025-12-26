@@ -1,0 +1,8 @@
+{
+  "id": "env_001",
+  "name": "Demo02 Environment",
+  "type": "environment",
+  "tags": ["outdoor"],
+  "notes": "demo02 test environment",
+  "references": { "images": [], "style_refs": [] }
+}

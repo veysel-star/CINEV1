@@ -1,0 +1,6 @@
+{
+  "project_name": "demo02",
+  "scenes": [
+    { "scene_id": "SC001", "title": "Intro", "summary": "Second project test" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "project_name": "demo02",
+  "shots": [
+    {
+      "shot_id": "SH001",
+      "scene_id": "SC001",
+      "duration_s": 3.0,
+      "presets": { "camera": "cam_static_tripod", "motion": "motion_slow_push", "lighting": "light_soft_key" },
+      "notes": "demo02 shot 1"
+    },
+    {
+      "shot_id": "SH002",
+      "scene_id": "SC001",
+      "duration_s": 3.0,
+      "presets": { "camera": "cam_static_tripod", "motion": "motion_slow_push", "lighting": "light_soft_key" },
+      "notes": "demo02 shot 2"
+    },
+    {
+      "shot_id": "SH003",
+      "scene_id": "SC001",
+      "duration_s": 3.0,
+      "presets": { "camera": "cam_static_tripod", "motion": "motion_slow_push", "lighting": "light_soft_key" },
+      "notes": "demo02 shot 3"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "project_name": "demo02",
+  "fps": 24,
+  "resolution": { "w": 1920, "h": 1080 },
+  "shots": [
+    { "shot_id": "SH001", "start_s": 0.0, "duration_s": 3.0 },
+    { "shot_id": "SH002", "start_s": 3.0, "duration_s": 3.0 },
+    { "shot_id": "SH003", "start_s": 6.0, "duration_s": 3.0 }
+  ]
+}

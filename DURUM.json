@@ -1,56 +1,54 @@
 {
-    "cine_version":  "v1",
-    "repo_health":  {
-                        "git_initialized":  false,
-                        "main_branch":  "main",
-                        "working_style":  "small_commits",
-                        "last_commit":  null
-                    },
-    "current_focus":  {
-                          "phase":  "FAZ_3",
-                          "milestone":  "v0002_fixed_simulated"
-                      },
-    "modules":  {
-                    "FAZ_0":  {
-                                  "M01_05_system_base":  "todo",
-                                  "M06_logging":  "todo",
-                                  "M34_version_controller":  "todo",
-                                  "project_schema_timeline_graph":  "todo",
-                                  "asset_registry_dependency_graph":  "todo",
-                                  "render_scheduler_cache":  "todo"
-                              },
-                    "FAZ_1":  {
-                                  "M08_scene_planner":  "todo",
-                                  "M09_shot_list_generator":  "todo",
-                                  "M10_timing_duration":  "todo",
-                                  "M33_metadata_manager":  "todo"
-                              },
-                    "FAZ_2":  {
-                                  "M11_character_engine":  "todo",
-                                  "M12_environment_engine":  "todo",
-                                  "prop_asset_set_builder":  "todo"
-                              },
-                    "FAZ_3":  {
-                                  "M13_camera_engine":  "todo",
-                                  "M15_motion_engine":  "todo",
-                                  "M17_lighting_engine":  "todo",
-                                  "M18_render_engine":  "todo",
-                                  "M20_qc_visual_inspector":  "todo"
-                              },
-                    "FAZ_4_optional":  {
-                                           "M21_voice_engine":  "todo",
-                                           "M23_music_generator":  "todo",
-                                           "M24_audio_mixer":  "todo",
-                                           "M25_audio_qc":  "todo"
-                                       }
-                },
-    "project_state":  {
-                          "active_project":  "demo01",
-                          "projects_path":  "projects/",
-                          "shots_target_min":  3
-                      },
-    "last_changes":  [
-
-                     ],
-    "last_error":  null
+  "cine_version": "v1",
+  "repo_health": {
+    "git_initialized": false,
+    "main_branch": "main",
+    "working_style": "small_commits",
+    "last_commit": null
+  },
+  "current_focus": {
+    "phase": "FAZ_3",
+    "milestone": "v0002_fixed_simulated"
+  },
+  "modules": {
+    "FAZ_0": {
+      "M01_05_system_base": "todo",
+      "M06_logging": "todo",
+      "M34_version_controller": "todo",
+      "project_schema_timeline_graph": "todo",
+      "asset_registry_dependency_graph": "todo",
+      "render_scheduler_cache": "todo"
+    },
+    "FAZ_1": {
+      "M08_scene_planner": "todo",
+      "M09_shot_list_generator": "todo",
+      "M10_timing_duration": "todo",
+      "M33_metadata_manager": "todo"
+    },
+    "FAZ_2": {
+      "M11_character_engine": "todo",
+      "M12_environment_engine": "todo",
+      "prop_asset_set_builder": "todo"
+    },
+    "FAZ_3": {
+      "M13_camera_engine": "todo",
+      "M15_motion_engine": "todo",
+      "M17_lighting_engine": "todo",
+      "M18_render_engine": "todo",
+      "M20_qc_visual_inspector": "todo"
+    },
+    "FAZ_4_optional": {
+      "M21_voice_engine": "todo",
+      "M23_music_generator": "todo",
+      "M24_audio_mixer": "todo",
+      "M25_audio_qc": "todo"
+    }
+  },
+  "project_state": {
+    "active_project": "demo02",
+    "projects_path": "projects/",
+    "shots_target_min": 3
+  },
+  "last_changes": [],
+  "last_error": null
 }

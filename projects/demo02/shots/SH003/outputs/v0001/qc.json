@@ -1,6 +1,6 @@
 {
   "shot_id": "SH003",
   "version": "v0001",
-  "status": "not_rendered",
+  "status": "rendered_with_issues",
   "checks": []
 }

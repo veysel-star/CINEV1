@@ -1,0 +1,4 @@
+DUMMY FRAME (FIX)
+shot: SH001
+version: v0002
+project: demo02

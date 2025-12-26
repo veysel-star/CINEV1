@@ -166,6 +166,44 @@ def cmd_set_active(args: argparse.Namespace) -> None:
     save_json(DURUM_PATH, durum)
     print(f"Active project set: {proj}")
 
+def init_outputs(project: str, shot_id: str) -> Path:
+    shot_base = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id
+    if not shot_base.exists():
+        raise RuntimeError(f"Shot not found: {shot_base}")
+
+    v1 = shot_base / "outputs" / "v0001"
+    frames = v1 / "frames"
+    frames.mkdir(parents=True, exist_ok=True)
+
+    (v1 / "README.lock").write_text(
+        "v0001 is immutable. If changes are needed, create v0002.\n",
+        encoding="utf-8",
+    )
+
+    qc_path = v1 / "qc.json"
+    if not qc_path.exists():
+        qc_path.write_text(
+            json.dumps(
+                {"shot_id": shot_id, "version": "v0001", "status": "not_rendered", "checks": []},
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    return v1
+
+
+def cmd_init_outputs(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    try:
+        created = init_outputs(project, args.shot_id)
+        print(f"Initialized: {created}")
+    except Exception as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        sys.exit(1)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
@@ -202,6 +240,11 @@ def main() -> None:
     p_sa = sub.add_parser("set-active", help="Set active project in DURUM.json")
     p_sa.add_argument("project_name", help="e.g. demo02")
     p_sa.set_defaults(func=cmd_set_active)
+
+    p_io = sub.add_parser("init-outputs", help="Create outputs/v0001 skeleton for a shot in active project")
+    p_io.add_argument("shot_id", help="e.g. SH001")
+    p_io.set_defaults(func=cmd_init_outputs)
+
 
     args = parser.parse_args()
     args.func(args)

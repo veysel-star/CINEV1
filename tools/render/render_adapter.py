@@ -89,6 +89,15 @@ def load_preset(kind: str, preset_id: str) -> Dict[str, Any]:
 
 def simulate_render(project: str, shot_id: str, version: str, qc_status: str) -> None:
     paths = resolve_shot_paths(project, shot_id, version)
+
+    lock_path = paths["qc_json"].parent / "README.lock"
+    if lock_path.exists():
+        lock_text = lock_path.read_text(encoding="utf-8")
+        if "FINAL=true" in lock_text:
+            raise RuntimeError(
+                f"Render blocked: {project}/{shot_id}/{version} is FINAL and immutable."
+        )
+
     input_data = load_json(paths["input_json"])
     presets_ids = read_presets_from_shotlist(project, shot_id)
 

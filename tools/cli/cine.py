@@ -262,6 +262,58 @@ def cmd_finalize_shot(args: argparse.Namespace) -> None:
 
     print(f"Finalized: project={project} shot={shot_id} version={latest}")
 
+def audio_versions(project: str, shot_id: str) -> list[str]:
+    base = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "audio"
+    if not base.exists():
+        return []
+    return sorted([p.name for p in base.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()])
+
+
+def cmd_audio_list_versions(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    vers = audio_versions(project, args.shot_id)
+    if not vers:
+        print("(no audio versions)")
+        return
+    for v in vers:
+        print(v)
+
+
+def cmd_audio_qc_set(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    qc_path = DEFAULT_PROJECTS_DIR / project / "shots" / args.shot_id / "audio" / args.version / "audio_qc.json"
+    qc = load_json(qc_path)
+    qc["status"] = args.status
+    save_json(qc_path, qc)
+    print(f"Updated: {qc_path}")
+
+
+def cmd_audio_bump(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    base = DEFAULT_PROJECTS_DIR / project / "shots" / args.shot_id / "audio"
+    base.mkdir(parents=True, exist_ok=True)
+
+    vers = audio_versions(project, args.shot_id)
+    if not vers:
+        last_num = 0
+    else:
+        last_num = int(vers[-1][1:])
+
+    new_ver = f"v{last_num+1:04d}"
+    out_dir = base / new_ver
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    qc_path = out_dir / "audio_qc.json"
+    if not qc_path.exists():
+        save_json(qc_path, {"shot_id": args.shot_id, "audio_version": new_ver, "status": "not_started", "checks": []})
+
+    print(f"Created: {out_dir}")
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -305,6 +357,20 @@ def main() -> None:
     p_fin = sub.add_parser("finalize-shot", help="Finalize a shot if latest qc status is fixed")
     p_fin.add_argument("shot_id", help="e.g. SH001")
     p_fin.set_defaults(func=cmd_finalize_shot)
+
+    p_alv = sub.add_parser("audio-list-versions", help="List audio versions for a shot")
+    p_alv.add_argument("shot_id", help="e.g. SH002")
+    p_alv.set_defaults(func=cmd_audio_list_versions)
+
+    p_aqs = sub.add_parser("audio-qc-set", help="Set audio_qc.json status for a shot audio version")
+    p_aqs.add_argument("shot_id", help="e.g. SH002")
+    p_aqs.add_argument("version", help="e.g. v0001")
+    p_aqs.add_argument("status", help="e.g. dialog_generated | mixed | fixed")
+    p_aqs.set_defaults(func=cmd_audio_qc_set)
+
+    p_ab = sub.add_parser("audio-bump", help="Create next audio version folder for a shot")
+    p_ab.add_argument("shot_id", help="e.g. SH002")
+    p_ab.set_defaults(func=cmd_audio_bump)
 
     args = parser.parse_args()
     args.func(args)

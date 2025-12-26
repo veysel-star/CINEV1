@@ -1,0 +1,15 @@
+{
+  "project": "demo02",
+  "shot_id": "SH002",
+  "deliverable_version": "v0001",
+  "visual": {
+    "version": "v0002",
+    "path": "projects/demo02/shots/SH002/outputs/v0002"
+  },
+  "audio": {
+    "version": "v0002",
+    "path": "projects/demo02/shots/SH002/audio/v0002"
+  },
+  "status": "packaged",
+  "notes": "FAZ_5.5 simulated deliverable package (no real muxing yet)"
+}

@@ -32,6 +32,26 @@ def get_active_project(durum: dict) -> str:
         sys.exit(1)
     return ap
 
+def find_latest_version(project: str, shot_id: str) -> str:
+    """
+    Return latest version folder name like 'v0002' under:
+    projects/<project>/shots/<shot_id>/outputs/
+    """
+    outputs = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "outputs"
+    if not outputs.exists():
+        print(f"ERROR: outputs folder not found: {outputs}", file=sys.stderr)
+        sys.exit(1)
+
+    versions = sorted([
+        p.name for p in outputs.iterdir()
+        if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()
+    ])
+
+    if not versions:
+        print(f"ERROR: no versions found in: {outputs}", file=sys.stderr)
+        sys.exit(1)
+
+    return versions[-1]
 
 def cmd_status(_: argparse.Namespace) -> None:
     durum = load_json(DURUM_PATH)
@@ -204,6 +224,43 @@ def cmd_init_outputs(args: argparse.Namespace) -> None:
         print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(1)
 
+def cmd_finalize_shot(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shot_id = args.shot_id
+    latest = find_latest_version(project, shot_id)  # returns like "v0002"
+    shot_base = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id
+    out_base = shot_base / "outputs" / latest
+
+    qc_path = out_base / "qc.json"
+    if not qc_path.exists():
+        print(f"ERROR: qc.json not found: {qc_path}", file=sys.stderr)
+        sys.exit(1)
+
+    qc = load_json(qc_path)
+    status = qc.get("status")
+
+    if status != "fixed":
+        print(f"ERROR: cannot finalize. {shot_id} {latest} status is '{status}', expected 'fixed'.", file=sys.stderr)
+        sys.exit(1)
+
+    lock_path = out_base / "README.lock"
+    if not lock_path.exists():
+        print(f"ERROR: README.lock not found: {lock_path}", file=sys.stderr)
+        sys.exit(1)
+
+    lock_text = lock_path.read_text(encoding="utf-8")
+    if "FINAL=true" not in lock_text:
+        lock_path.write_text(lock_text.rstrip() + "\nFINAL=true\n", encoding="utf-8")
+
+    # Update global focus (minimal)
+    durum.setdefault("current_focus", {})
+    durum["current_focus"]["phase"] = "FAZ_3"
+    durum["current_focus"]["milestone"] = "shot_finalized"
+    save_json(DURUM_PATH, durum)
+
+    print(f"Finalized: project={project} shot={shot_id} version={latest}")
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
@@ -245,6 +302,9 @@ def main() -> None:
     p_io.add_argument("shot_id", help="e.g. SH001")
     p_io.set_defaults(func=cmd_init_outputs)
 
+    p_fin = sub.add_parser("finalize-shot", help="Finalize a shot if latest qc status is fixed")
+    p_fin.add_argument("shot_id", help="e.g. SH001")
+    p_fin.set_defaults(func=cmd_finalize_shot)
 
     args = parser.parse_args()
     args.func(args)

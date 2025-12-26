@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DURUM_PATH = REPO_ROOT / "DURUM.json"
@@ -479,6 +480,30 @@ def cmd_report(args: argparse.Namespace) -> None:
     save_json(out, report)
     print(f"Report written: {out}")
 
+def cmd_mux(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shot_id = args.shot_id
+    dver = args.version
+
+    muxer = Path("tools") / "mux" / "muxer.py"
+    if not muxer.exists():
+        print(f"ERROR: muxer not found: {muxer}", file=sys.stderr)
+        sys.exit(1)
+
+    cmd = [
+        sys.executable,
+        str(muxer),
+        project,
+        shot_id,
+        dver
+    ]
+
+    res = subprocess.run(cmd)
+    if res.returncode != 0:
+        sys.exit(res.returncode)
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -547,6 +572,11 @@ def main() -> None:
 
     p_rep = sub.add_parser("report", help="Generate pipeline status report")
     p_rep.set_defaults(func=cmd_report)
+
+    p_mx = sub.add_parser("mux", help="Mux FINAL deliverable into output.mp4 using ffmpeg")
+    p_mx.add_argument("shot_id", help="e.g. SH002")
+    p_mx.add_argument("version", help="deliverable version, e.g. v0002")
+    p_mx.set_defaults(func=cmd_mux)
 
     args = parser.parse_args()
     args.func(args)

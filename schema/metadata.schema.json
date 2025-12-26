@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cinev1.metadata.schema.json",
+  "title": "Cine v1 Shot Input Metadata Schema",
+  "type": "object",
+  "required": ["shot_id", "assets"],
+  "properties": {
+    "shot_id": { "type": "string", "pattern": "^SH[0-9]{3}$" },
+    "assets": {
+      "type": "object",
+      "required": ["character_ids", "environment_id"],
+      "properties": {
+        "character_ids": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "environment_id": { "type": "string", "minLength": 1 },
+        "prop_ids": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "style_refs": {
+      "type": "array",
+      "minItems": 0,
+      "items": { "type": "string" }
+    },
+    "free_text_prompt": { "type": "string" }
+  },
+  "additionalProperties": false
+}

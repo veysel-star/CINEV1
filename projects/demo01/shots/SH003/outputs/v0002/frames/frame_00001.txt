@@ -1,0 +1,4 @@
+DUMMY FRAME (FIX)
+shot: SH003
+version: v0002
+note: fixed version

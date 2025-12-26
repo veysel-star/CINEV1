@@ -1,0 +1,3 @@
+DUMMY FRAME
+shot: SH003
+version: v0001

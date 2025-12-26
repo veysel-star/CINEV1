@@ -1,0 +1,11 @@
+{
+  "id": "char_001",
+  "name": "Test Character 1",
+  "type": "character",
+  "tags": ["human", "neutral"],
+  "notes": "v1 test character",
+  "references": {
+    "images": [],
+    "style_refs": []
+  }
+}

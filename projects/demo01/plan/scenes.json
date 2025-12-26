@@ -1,0 +1,10 @@
+{
+  "project_name": "demo01",
+  "scenes": [
+    {
+      "scene_id": "SC001",
+      "title": "Intro",
+      "summary": "Simple establishing shots for pipeline test"
+    }
+  ]
+}

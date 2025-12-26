@@ -1,0 +1,7 @@
+{
+  "id": "cam_static_tripod",
+  "type": "camera",
+  "fov_deg": 35,
+  "camera_move": "none",
+  "shake": 0.0
+}

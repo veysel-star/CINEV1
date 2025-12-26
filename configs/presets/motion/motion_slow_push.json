@@ -1,0 +1,6 @@
+{
+  "id": "motion_slow_push",
+  "type": "motion",
+  "pattern": "push_in",
+  "speed": 0.2
+}

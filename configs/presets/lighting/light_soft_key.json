@@ -1,0 +1,6 @@
+{
+  "id": "light_soft_key",
+  "type": "lighting",
+  "setup": "soft_key",
+  "intensity": 0.7
+}

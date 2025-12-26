@@ -1,0 +1,11 @@
+{
+  "id": "env_001",
+  "name": "Test Environment 1",
+  "type": "environment",
+  "tags": ["outdoor", "day"],
+  "notes": "v1 test environment",
+  "references": {
+    "images": [],
+    "style_refs": []
+  }
+}

@@ -432,6 +432,52 @@ def cmd_assemble(args: argparse.Namespace) -> None:
 
     print(f"Assembled: projects/{project}/deliverables/{shot_id}/{out_ver}")
 
+def read_final_status(lock_path: Path) -> bool:
+    return lock_path.exists() and ("FINAL=true" in lock_path.read_text(encoding="utf-8"))
+
+def latest_visual(project: str, shot_id: str) -> dict:
+    v = find_latest_version(project, shot_id)
+    lock = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "outputs" / v / "README.lock"
+    return {"version": v, "final": read_final_status(lock)}
+
+def latest_audio(project: str, shot_id: str) -> dict:
+    vers = audio_versions(project, shot_id)
+    if not vers:
+        return {"version": None, "final": False}
+    v = vers[-1]
+    lock = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "audio" / v / "README.lock"
+    return {"version": v, "final": read_final_status(lock)}
+
+def latest_deliverable(project: str, shot_id: str) -> dict:
+    vers = deliverable_versions(project, shot_id)
+    if not vers:
+        return {"version": None}
+    return {"version": vers[-1]}
+
+def cmd_report(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    shots_dir = DEFAULT_PROJECTS_DIR / project / "shots"
+    shots = sorted([p.name for p in shots_dir.iterdir() if p.is_dir()])
+
+    report = {
+        "project": project,
+        "phase": durum.get("current_focus", {}).get("phase"),
+        "milestone": durum.get("current_focus", {}).get("milestone"),
+        "shots": {}
+    }
+
+    for shot in shots:
+        report["shots"][shot] = {
+            "visual": latest_visual(project, shot),
+            "audio": latest_audio(project, shot),
+            "deliverable": latest_deliverable(project, shot)
+        }
+
+    out = Path("reports") / f"{project}_report.json"
+    save_json(out, report)
+    print(f"Report written: {out}")
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
@@ -498,6 +544,9 @@ def main() -> None:
     p_as = sub.add_parser("assemble", help="Assemble deliverable from FINAL visual+audio")
     p_as.add_argument("shot_id", help="e.g. SH002")
     p_as.set_defaults(func=cmd_assemble)
+
+    p_rep = sub.add_parser("report", help="Generate pipeline status report")
+    p_rep.set_defaults(func=cmd_report)
 
     args = parser.parse_args()
     args.func(args)

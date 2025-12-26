@@ -1,0 +1,46 @@
+{
+  "project": "demo02",
+  "phase": "FAZ_4",
+  "milestone": "audio_pipeline_initialized",
+  "shots": {
+    "SH001": {
+      "visual": {
+        "version": "v0002",
+        "final": false
+      },
+      "audio": {
+        "version": "v0001",
+        "final": false
+      },
+      "deliverable": {
+        "version": null
+      }
+    },
+    "SH002": {
+      "visual": {
+        "version": "v0002",
+        "final": true
+      },
+      "audio": {
+        "version": "v0002",
+        "final": true
+      },
+      "deliverable": {
+        "version": "v0002"
+      }
+    },
+    "SH003": {
+      "visual": {
+        "version": "v0002",
+        "final": false
+      },
+      "audio": {
+        "version": "v0001",
+        "final": false
+      },
+      "deliverable": {
+        "version": null
+      }
+    }
+  }
+}

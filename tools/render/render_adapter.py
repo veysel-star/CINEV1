@@ -87,7 +87,7 @@ def load_preset(kind: str, preset_id: str) -> Dict[str, Any]:
     raise RuntimeError(f"Preset not found: kind={kind}, id={preset_id}")
 
 
-def simulate_render(project: str, shot_id: str, version: str) -> None:
+def simulate_render(project: str, shot_id: str, version: str, qc_status: str) -> None:
     paths = resolve_shot_paths(project, shot_id, version)
     input_data = load_json(paths["input_json"])
     presets_ids = read_presets_from_shotlist(project, shot_id)
@@ -108,7 +108,7 @@ def simulate_render(project: str, shot_id: str, version: str) -> None:
                 f"project: {project}",
                 f"shot: {shot_id}",
                 f"version: {version}",
-                f"assets: {input_data.get('assets', {})}",
+                f"assets_json: {json.dumps(input_data.get('assets', {}), ensure_ascii=False)}",
                 f"camera: {cam.get('id')}",
                 f"motion: {mot.get('id')}",
                 f"lighting: {lig.get('id')}",
@@ -120,27 +120,32 @@ def simulate_render(project: str, shot_id: str, version: str) -> None:
 
     # update qc
     qc = load_json(paths["qc_json"]) if paths["qc_json"].exists() else {"shot_id": shot_id, "version": version, "checks": []}
-    qc["status"] = "rendered_with_issues"
+    qc["status"] = qc_status
     save_json(paths["qc_json"], qc)
 
 
 def main(argv: List[str]) -> int:
     if len(argv) < 2:
-        print("Usage: python tools/render/render_adapter.py <SHOT_ID> [VERSION]", file=sys.stderr)
+        print("Usage: python tools/render/render_adapter.py <SHOT_ID> [VERSION] [STATUS]", file=sys.stderr)
+        print("STATUS: rendered_with_issues | fixed", file=sys.stderr)
         return 2
 
     shot_id = argv[1]
     project = get_active_project()
     version = argv[2] if len(argv) >= 3 else find_latest_version(project, shot_id)
 
+    qc_status = argv[3] if len(argv) >= 4 else "rendered_with_issues"
+    if qc_status not in ("rendered_with_issues", "fixed"):
+        print("ERROR: qc_status must be rendered_with_issues or fixed", file=sys.stderr)
+        return 2
+
     try:
-        simulate_render(project, shot_id, version)
-        print(f"Simulated render: project={project} shot={shot_id} version={version}")
+        simulate_render(project, shot_id, version, qc_status)
+        print(f"Simulated render: project={project} shot={shot_id} version={version} status={qc_status}")
         return 0
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))

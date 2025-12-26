@@ -1,4 +1,8 @@
-DUMMY FRAME (FIX)
+DUMMY FRAME (RENDER ADAPTER)
+project: demo02
 shot: SH002
 version: v0002
-project: demo02
+assets_json: {"character_ids": ["char_001"], "environment_id": "env_001", "prop_ids": []}
+camera: cam_static_tripod
+motion: motion_slow_push
+lighting: light_soft_key

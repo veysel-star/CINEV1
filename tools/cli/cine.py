@@ -348,6 +348,91 @@ def cmd_finalize_audio(args: argparse.Namespace) -> None:
 
     print(f"Finalized audio: project={project} shot={shot_id} audio_version={latest}")
 
+def is_final_lock(lock_path: Path) -> bool:
+    return lock_path.exists() and ("FINAL=true" in lock_path.read_text(encoding="utf-8"))
+
+def latest_visual_version(project: str, shot_id: str) -> str:
+    return find_latest_version(project, shot_id)
+
+def latest_audio_version(project: str, shot_id: str) -> str:
+    vers = audio_versions(project, shot_id)
+    if not vers:
+        print(f"ERROR: no audio versions for {shot_id}", file=sys.stderr)
+        sys.exit(1)
+    return vers[-1]
+
+def deliverable_versions(project: str, shot_id: str) -> list[str]:
+    base = DEFAULT_PROJECTS_DIR / project / "deliverables" / shot_id
+    if not base.exists():
+        return []
+    return sorted([p.name for p in base.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()])
+
+def next_deliverable_version(project: str, shot_id: str) -> str:
+    vers = deliverable_versions(project, shot_id)
+    if not vers:
+        return "v0001"
+    last = int(vers[-1][1:])
+    return f"v{last+1:04d}"
+
+def cmd_assemble(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    shot_id = args.shot_id
+
+    v_vis = latest_visual_version(project, shot_id)
+    vis_lock = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "outputs" / v_vis / "README.lock"
+    if not is_final_lock(vis_lock):
+        print(f"ERROR: cannot assemble. visual {shot_id}/{v_vis} is not FINAL.", file=sys.stderr)
+        sys.exit(1)
+
+    v_aud = latest_audio_version(project, shot_id)
+    aud_lock = DEFAULT_PROJECTS_DIR / project / "shots" / shot_id / "audio" / v_aud / "README.lock"
+    if not is_final_lock(aud_lock):
+        print(f"ERROR: cannot assemble. audio {shot_id}/{v_aud} is not FINAL.", file=sys.stderr)
+        sys.exit(1)
+
+    out_ver = next_deliverable_version(project, shot_id)
+    out_dir = DEFAULT_PROJECTS_DIR / project / "deliverables" / shot_id / out_ver
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = {
+        "project": project,
+        "shot_id": shot_id,
+        "deliverable_version": out_ver,
+        "visual": {"version": v_vis, "path": f"projects/{project}/shots/{shot_id}/outputs/{v_vis}"},
+        "audio": {"version": v_aud, "path": f"projects/{project}/shots/{shot_id}/audio/{v_aud}"},
+        "status": "packaged",
+        "notes": "assembled by cine CLI (no real muxing yet)"
+    }
+    save_json(out_dir / "manifest.json", manifest)
+
+    (out_dir / "package.txt").write_text(
+        "\n".join([
+            "DUMMY DELIVERABLE PACKAGE (CLI)",
+            f"project: {project}",
+            f"shot: {shot_id}",
+            f"deliverable: {out_ver}",
+            f"visual_ref: outputs/{v_vis} (FINAL)",
+            f"audio_ref: audio/{v_aud} (FINAL)",
+            "note: real muxing will be added later via ffmpeg",
+        ]) + "\n",
+        encoding="utf-8"
+    )
+
+    (out_dir / "README.lock").write_text(
+        "\n".join([
+            f"deliverable {out_ver} is immutable.",
+            "sources:",
+            f"- visual: projects/{project}/shots/{shot_id}/outputs/{v_vis} (FINAL)",
+            f"- audio:  projects/{project}/shots/{shot_id}/audio/{v_aud} (FINAL)",
+            "FINAL=true",
+        ]) + "\n",
+        encoding="utf-8"
+    )
+
+    print(f"Assembled: projects/{project}/deliverables/{shot_id}/{out_ver}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -410,6 +495,9 @@ def main() -> None:
     p_fa.add_argument("shot_id", help="e.g. SH002")
     p_fa.set_defaults(func=cmd_finalize_audio)
 
+    p_as = sub.add_parser("assemble", help="Assemble deliverable from FINAL visual+audio")
+    p_as.add_argument("shot_id", help="e.g. SH002")
+    p_as.set_defaults(func=cmd_assemble)
 
     args = parser.parse_args()
     args.func(args)

@@ -1,0 +1,6 @@
+DUMMY AUDIO (AUDIO ADAPTER)
+project: demo02
+shot: SH002
+audio_version: v0001
+ref_visual_version: v0002
+status: dialog_generated

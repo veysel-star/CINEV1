@@ -116,6 +116,35 @@ def cmd_set_focus(args: argparse.Namespace) -> None:
     save_json(DURUM_PATH, durum)
     print("Updated DURUM.json current_focus.")
 
+def cmd_list_versions(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    shot_base = DEFAULT_PROJECTS_DIR / project / "shots" / args.shot_id
+    outputs = shot_base / "outputs"
+    if not outputs.exists():
+        print("(no outputs)")
+        return
+
+    versions = sorted([p.name for p in outputs.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5])
+    if not versions:
+        print("(no versions)")
+        return
+    for v in versions:
+        print(v)
+
+
+def cmd_qc_set(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+
+    qc_path = DEFAULT_PROJECTS_DIR / project / "shots" / args.shot_id / "outputs" / args.version / "qc.json"
+    qc = load_json(qc_path)
+
+    qc["status"] = args.status
+    save_json(qc_path, qc)
+    print(f"Updated: {qc_path}")
+
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cine", description="Cine v1 minimal CLI")
@@ -135,6 +164,16 @@ def main() -> None:
     p_focus.add_argument("phase", help="e.g. FAZ_3")
     p_focus.add_argument("milestone", help="e.g. outputs_lock_created")
     p_focus.set_defaults(func=cmd_set_focus)
+
+    p_lv = sub.add_parser("list-versions", help="List output versions for a shot")
+    p_lv.add_argument("shot_id", help="e.g. SH001")
+    p_lv.set_defaults(func=cmd_list_versions)
+
+    p_qc = sub.add_parser("qc-set", help="Set qc.json status for a shot version")
+    p_qc.add_argument("shot_id", help="e.g. SH001")
+    p_qc.add_argument("version", help="e.g. v0003")
+    p_qc.add_argument("status", help="e.g. not_rendered | rendered_with_issues | fixed")
+    p_qc.set_defaults(func=cmd_qc_set)
 
     args = parser.parse_args()
     args.func(args)

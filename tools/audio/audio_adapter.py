@@ -68,7 +68,7 @@ def simulate_audio(project: str, shot_id: str, audio_version: str, status: str) 
     )
 
     print(f"Simulated audio: project={project} shot={shot_id} audio={audio_version} ref_visual={visual_version} status={status}")
-
+    
 def main(argv: list[str]) -> int:
     try:
         if len(argv) < 5:

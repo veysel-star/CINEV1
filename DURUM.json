@@ -7,8 +7,8 @@
     "last_commit": null
   },
   "current_focus": {
-    "phase": "FAZ_4",
-    "milestone": "audio_pipeline_initialized"
+    "phase": "FAZ_3",
+    "milestone": "shot_finalized"
   },
   "modules": {
     "FAZ_0": {

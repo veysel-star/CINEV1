@@ -370,6 +370,41 @@ def deliverable_versions(project: str, shot_id: str) -> list[str]:
         return []
     return sorted([p.name for p in base.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()])
 
+def latest_deliverable_version(project: str, shot_id: str) -> str:
+    vers = deliverable_versions(project, shot_id)
+    if not vers:
+        print(f"ERROR: no deliverables for {shot_id}", file=sys.stderr)
+        sys.exit(1)
+    return vers[-1]
+def cmd_deliverable_latest(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    v = latest_deliverable_version(project, args.shot_id)
+    print(v)
+
+def cmd_mux_latest(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    dver = latest_deliverable_version(project, args.shot_id)
+
+    muxer = Path("tools") / "mux" / "muxer.py"
+    if not muxer.exists():
+        print(f"ERROR: muxer not found: {muxer}", file=sys.stderr)
+        sys.exit(1)
+
+    cmd = [sys.executable, str(muxer), project, args.shot_id, dver]
+    res = subprocess.run(cmd)
+    if res.returncode != 0:
+        sys.exit(res.returncode)
+
+def cmd_release_latest(args: argparse.Namespace) -> None:
+    durum = load_json(DURUM_PATH)
+    project = get_active_project(durum)
+    dver = latest_deliverable_version(project, args.shot_id)
+
+    tmp = argparse.Namespace(shot_id=args.shot_id, version=dver)
+    cmd_release(tmp)
+
 def next_deliverable_version(project: str, shot_id: str) -> str:
     vers = deliverable_versions(project, shot_id)
     if not vers:
@@ -674,6 +709,18 @@ def main() -> None:
     p_rl.add_argument("shot_id", help="e.g. SH002")
     p_rl.add_argument("version", help="deliverable version, e.g. v0002")
     p_rl.set_defaults(func=cmd_release)
+
+    p_dl = sub.add_parser("deliverable-latest", help="Print latest deliverable version for a shot")
+    p_dl.add_argument("shot_id", help="e.g. SH002")
+    p_dl.set_defaults(func=cmd_deliverable_latest)
+
+    p_mxl = sub.add_parser("mux-latest", help="Mux latest deliverable")
+    p_mxl.add_argument("shot_id", help="e.g. SH002")
+    p_mxl.set_defaults(func=cmd_mux_latest)
+
+    p_rll = sub.add_parser("release-latest", help="Release latest deliverable")
+    p_rll.add_argument("shot_id", help="e.g. SH002")
+    p_rll.set_defaults(func=cmd_release_latest)
 
     args = parser.parse_args()
     args.func(args)

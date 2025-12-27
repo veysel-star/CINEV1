@@ -1,0 +1,15 @@
+{
+  "project": "demo03",
+  "shot_id": "SH003",
+  "deliverable_version": "v0001",
+  "visual": {
+    "version": "v0001",
+    "path": "projects/demo03/shots/SH003/outputs/v0001"
+  },
+  "audio": {
+    "version": "v0001",
+    "path": "projects/demo03/shots/SH003/audio/v0001"
+  },
+  "status": "packaged",
+  "notes": "assembled by cine CLI (no real muxing yet)"
+}

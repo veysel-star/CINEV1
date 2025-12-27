@@ -1,19 +1,19 @@
 {
   "project": "demo02",
-  "phase": "FAZ_4",
-  "milestone": "audio_pipeline_initialized",
+  "phase": "FAZ_3",
+  "milestone": "shot_finalized",
   "shots": {
     "SH001": {
       "visual": {
-        "version": "v0002",
-        "final": false
+        "version": "v0003",
+        "final": true
       },
       "audio": {
-        "version": "v0001",
-        "final": false
+        "version": "v0002",
+        "final": true
       },
       "deliverable": {
-        "version": null
+        "version": "v0001"
       }
     },
     "SH002": {
@@ -26,20 +26,20 @@
         "final": true
       },
       "deliverable": {
-        "version": "v0002"
+        "version": "v0004"
       }
     },
     "SH003": {
       "visual": {
-        "version": "v0002",
-        "final": false
+        "version": "v0003",
+        "final": true
       },
       "audio": {
-        "version": "v0001",
-        "final": false
+        "version": "v0002",
+        "final": true
       },
       "deliverable": {
-        "version": null
+        "version": "v0001"
       }
     }
   }

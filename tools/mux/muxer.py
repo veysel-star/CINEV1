@@ -43,14 +43,26 @@ def mux_deliverable(project: str, shot_id: str, deliverable_version: str) -> Pat
     tmp_audio = ddir / "_tmp_audio.wav"
     out_mp4 = ddir / "output.mp4"
 
-    # 3 seconds placeholder video (black)
+    # 3 seconds placeholder video (black) + label text
+    label = f"{project} {shot_id} {deliverable_version}"
+    # ffmpeg drawtext: escape characters that can break filter syntax
+    label_safe = label.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+
+    vf = (
+        "drawtext="
+        "font='Consolas':"
+        f"text='{label_safe}':"
+        "x=40:y=40:fontsize=48:fontcolor=white"
+    )
+
     run([
         "ffmpeg", "-y",
         "-f", "lavfi",
         "-i", "color=size=1920x1080:rate=24:color=black",
+        "-vf", vf,
         "-t", "3",
         "-pix_fmt", "yuv420p",
-        str(tmp_video)
+        str(tmp_video),
     ])
 
     # 3 seconds placeholder audio (silence)

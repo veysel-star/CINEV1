@@ -594,14 +594,15 @@ def cmd_release(args: argparse.Namespace) -> None:
     rel_base = Path(".") / "releases" / project / shot_id
     rel_base.mkdir(parents=True, exist_ok=True)
 
-    existing = sorted([p.name for p in rel_base.iterdir() if p.is_dir() and p.name.startswith("v") and len(p.name) == 5 and p.name[1:].isdigit()])
-    if not existing:
-        rel_ver = "v0001"
-    else:
-        rel_ver = f"v{int(existing[-1][1:]) + 1:04d}"
+        # release version MUST match deliverable version
+    rel_ver = dver
 
     rel_dir = rel_base / rel_ver
-    rel_dir.mkdir(parents=True, exist_ok=True)
+    if rel_dir.exists():
+        print(f"ERROR: release already exists: releases/{project}/{shot_id}/{rel_ver}", file=sys.stderr)
+        sys.exit(1)
+
+    rel_dir.mkdir(parents=True)
 
     # copy artifacts
     shutil.copy2(ddir / "manifest.json", rel_dir / "deliverable_manifest.json")

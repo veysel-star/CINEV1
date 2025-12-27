@@ -1,0 +1,26 @@
+{
+  "project": "demo03",
+  "shot_id": "SH002",
+  "title": "Ya\u011fmur damlalar\u0131 ve refleksiyon - detail",
+  "duration_sec": 3,
+  "fps": 24,
+  "logline": "Refleksiyonlu zeminde bir siluet ge\u00e7er; damlalar ve neon yans\u0131malar\u0131 \u00f6ne \u00e7\u0131kar.",
+  "visual_style": "cinematic, realistic, high detail, clean image, shallow depth of field",
+  "environment": "wet pavement close-up, neon reflections, raindrops splashing, faint fog",
+  "subject": "boots/legs silhouette passing through frame, no identifiable person",
+  "camera": {
+    "framing": "medium close-up on ground reflections",
+    "movement": "gentle lateral slide (subtle)",
+    "lens_hint": "50mm"
+  },
+  "mood": "suspense, intimate detail",
+  "do_not": [
+    "close-up faces",
+    "rubbery motion",
+    "water texture glitches",
+    "random readable text",
+    "over-sharpening"
+  ],
+  "seed_hint": "keep stable",
+  "notes": "FAZ_2 shot brief"
+}

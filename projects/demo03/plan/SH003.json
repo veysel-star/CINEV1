@@ -1,0 +1,26 @@
+{
+  "project": "demo03",
+  "shot_id": "SH003",
+  "title": "Neon tabelan\u0131n alt\u0131nda duru\u015f - closing",
+  "duration_sec": 3,
+  "fps": 24,
+  "logline": "Neon \u0131\u015f\u0131k alt\u0131nda siluet k\u0131sa s\u00fcre durur; kapan\u0131\u015f hissi verir.",
+  "visual_style": "cinematic, realistic, high contrast, clean image, soft fog glow",
+  "environment": "neon sign glow, light rain streaks, fog halo, dark alley edge",
+  "subject": "backlit silhouette (no face detail), slight head turn only as a shape",
+  "camera": {
+    "framing": "medium shot, backlit silhouette centered",
+    "movement": "locked-off tripod (no shake)",
+    "lens_hint": "35mm"
+  },
+  "mood": "mysterious, resolved",
+  "do_not": [
+    "visible face details",
+    "camera shake",
+    "morphing silhouette",
+    "readable brand logos",
+    "banding in fog"
+  ],
+  "seed_hint": "keep stable",
+  "notes": "FAZ_2 shot brief"
+}

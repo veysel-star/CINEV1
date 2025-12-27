@@ -1,0 +1,26 @@
+{
+  "project": "demo03",
+  "shot_id": "SH001",
+  "title": "Neon sokak - establishing",
+  "duration_sec": 3,
+  "fps": 24,
+  "logline": "Ya\u011fmurlu neon sokakta gece; atmosfer ve mekan tan\u0131t\u0131m\u0131.",
+  "visual_style": "cinematic, realistic, high detail, clean image, no artifacts, natural motion blur",
+  "environment": "night, rainy cyberpunk street, wet asphalt reflections, neon signs, light fog, sparse traffic bokeh",
+  "subject": "wide street scene, distant silhouettes, no close-up faces",
+  "camera": {
+    "framing": "wide establishing shot, street level",
+    "movement": "slow forward dolly (very subtle)",
+    "lens_hint": "24mm"
+  },
+  "mood": "moody, tense, atmospheric",
+  "do_not": [
+    "readable random text on signs",
+    "heavy jitter or shake",
+    "warping buildings",
+    "face distortions",
+    "low-res"
+  ],
+  "seed_hint": "keep stable",
+  "notes": "FAZ_2 shot brief"
+}

@@ -1,0 +1,7 @@
+DUMMY DELIVERABLE PACKAGE (CLI)
+project: demo06
+shot: SH002
+deliverable: v0002
+visual_ref: outputs/v0002 (FINAL)
+audio_ref: audio/v0002 (FINAL)
+note: real muxing will be added later via ffmpeg

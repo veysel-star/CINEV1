@@ -1,0 +1,23 @@
+{
+  "project": "demo06",
+  "shot_id": "SH003",
+  "release_version": "v0002",
+  "from_deliverable": {
+    "version": "v0002",
+    "path": "projects/demo06/deliverables/SH003/v0002"
+  },
+  "visual": {
+    "version": "v0002",
+    "path": "projects/demo06/shots/SH003/outputs/v0002"
+  },
+  "audio": {
+    "version": "v0002",
+    "path": "projects/demo06/shots/SH003/audio/v0002"
+  },
+  "files": [
+    "deliverable_manifest.json",
+    "package.txt",
+    "output.mp4"
+  ],
+  "status": "released"
+}

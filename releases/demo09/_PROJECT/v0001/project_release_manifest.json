@@ -1,0 +1,12 @@
+﻿{
+    "project":  "demo09",
+    "project_release_version":  "v0001",
+    "created_utc":  "2025-12-28T22:22:39.5564120Z",
+    "items":  [
+                  {
+                      "shot_id":  "SH001",
+                      "release_version":  "v0001",
+                      "path":  "releases/demo09/SH001/v0001"
+                  }
+              ]
+}

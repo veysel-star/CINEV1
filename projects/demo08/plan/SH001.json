@@ -1,0 +1,8 @@
+﻿{
+  "shot_id": "SH001",
+  "title": "demo08 SH001",
+  "duration_sec": 30,
+  "fps": 24,
+  "resolution": "1920x1080",
+  "notes": "Single-shot master target 30s. Pipeline may render 3s and loop to 30s at MASTER stage."
+}

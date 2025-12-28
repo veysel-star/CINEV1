@@ -7,8 +7,8 @@
     "last_commit": null
   },
   "current_focus": {
-    "phase": "FAZ_5",
-    "milestone": "project_ready"
+    "phase": "FAZ_1",
+    "milestone": "planning"
   },
   "modules": {
     "FAZ_0": {
@@ -45,7 +45,7 @@
     }
   },
   "project_state": {
-    "active_project": "demo05",
+    "active_project": "demo06",
     "projects_path": "projects/",
     "shots_target_min": 3
   },

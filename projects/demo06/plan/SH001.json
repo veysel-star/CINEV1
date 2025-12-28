@@ -1,0 +1,26 @@
+{
+  "project": "demo06",
+  "shot_id": "SH001",
+  "title": "Golden hour forest - establishing",
+  "duration_sec": 3,
+  "fps": 24,
+  "logline": "Altın saat ışığında orman; mekân ve atmosfer tanıtımı.",
+  "visual_style": "cinematic, realistic, high detail, clean image, natural light",
+  "environment": "golden hour forest, sun rays, light fog, soft shadows, gentle wind",
+  "subject": "wide forest scene, trees and depth, no faces",
+  "camera": {
+    "framing": "wide establishing shot",
+    "movement": "very slow forward dolly",
+    "lens_hint": "24mm"
+  },
+  "mood": "calm, cinematic, atmospheric",
+  "do_not": [
+    "leaf shimmer",
+    "heavy camera shake",
+    "overexposed highlights",
+    "banding in fog",
+    "low resolution"
+  ],
+  "seed_hint": "stable",
+  "notes": "FAZ_1 plan"
+}

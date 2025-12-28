@@ -1,0 +1,20 @@
+{
+  "project": "demo09",
+  "phase": "FAZ_3",
+  "milestone": "shot_finalized",
+  "shots": {
+    "SH001": {
+      "visual": {
+        "version": "v0001",
+        "final": true
+      },
+      "audio": {
+        "version": "v0001",
+        "final": true
+      },
+      "deliverable": {
+        "version": "v0001"
+      }
+    }
+  }
+}

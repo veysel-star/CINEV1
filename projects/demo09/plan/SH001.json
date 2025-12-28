@@ -4,8 +4,8 @@
   "duration_sec": 30,
   "fps": 24,
   "resolution": "1920x1080",
-  "notes": "Single-shot master target 30s. Pipeline may render 3s and loop to 30s at MASTER stage.",
-  "prompt": "BURAYA demo09 sahne promptunu yaz",
-  "style": "BURAYA stil notu (örn: cinematic, film grain, golden hour...) yaz",
-  "camera": "BURAYA kamera (örn: slow dolly-in, handheld, tripod...) yaz"
+  "notes": "Single-shot master target 30s. Base render may be 3s and looped cleanly to 30s at MASTER stage. No visible jump cut allowed.",
+  "prompt": "A solitary human figure standing still on a wide open plateau at sunrise. Soft fog in the distance, long shadows on the ground, minimal environment elements, realistic human proportions, neutral clothing, calm atmosphere.",
+  "style": "cinematic realism, natural light, soft contrast, subtle film grain, realistic color grading, no stylization, no fantasy elements",
+  "camera": "slow dolly-in toward the subject, tripod stabilized, fixed horizon, no handheld shake, no zoom, no rotation"
 }

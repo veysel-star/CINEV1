@@ -1,7 +1,7 @@
 {
   "project": "demo08",
-  "phase": "FAZ_3",
-  "milestone": "shot_finalized",
+  "phase": "FAZ_5",
+  "milestone": "project_ready",
   "shots": {
     "SH001": {
       "visual": {

@@ -1,0 +1,4 @@
+﻿demo06  MASTER  v0001
+- concat: SH001 v0001 + SH002 v0001 + SH003 v0001
+FILE:   demo06_MASTER_v0001.mp4
+SHA256: (see .SHA256.txt)

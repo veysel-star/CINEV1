@@ -5,41 +5,41 @@
   "shots": {
     "SH001": {
       "visual": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "audio": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "deliverable": {
-        "version": "v0001"
+        "version": "v0002"
       }
     },
     "SH002": {
       "visual": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "audio": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "deliverable": {
-        "version": "v0001"
+        "version": "v0002"
       }
     },
     "SH003": {
       "visual": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "audio": {
-        "version": "v0001",
+        "version": "v0002",
         "final": true
       },
       "deliverable": {
-        "version": "v0001"
+        "version": "v0002"
       }
     }
   }

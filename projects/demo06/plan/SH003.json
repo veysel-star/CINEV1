@@ -1,25 +1,25 @@
-{
-  "project": "demo06",
-  "shot_id": "SH003",
-  "title": "Silhouette in fog - closing",
-  "duration_sec": 3,
-  "fps": 24,
-  "logline": "Sis içinde uzakta duran bir siluet; kapanış hissi.",
-  "visual_style": "cinematic, realistic, high contrast, soft fog glow",
-  "environment": "forest edge, fog, backlight glow, low contrast background",
-  "subject": "distant human silhouette, no face detail",
-  "camera": {
-    "framing": "medium-long shot",
-    "movement": "locked-off tripod",
-    "lens_hint": "35mm"
-  },
-  "mood": "mysterious, resolved",
-  "do_not": [
-    "visible face details",
-    "silhouette morphing",
-    "camera movement",
-    "hard edges in fog"
-  ],
-  "seed_hint": "stable",
-  "notes": "FAZ_1 plan"
+﻿{
+    "project":  "demo06",
+    "shot_id":  "SH003",
+    "title":  "Silhouette in fog - closing",
+    "duration_sec":  10,
+    "fps":  24,
+    "logline":  "Sis iÃ§inde uzakta duran bir siluet; kapanÄ±ÅŸ hissi.",
+    "visual_style":  "cinematic, realistic, high contrast, soft fog glow",
+    "environment":  "forest edge, fog, backlight glow, low contrast background",
+    "subject":  "distant human silhouette, no face detail",
+    "camera":  {
+                   "framing":  "medium-long shot",
+                   "movement":  "locked-off tripod",
+                   "lens_hint":  "35mm"
+               },
+    "mood":  "mysterious, resolved",
+    "do_not":  [
+                   "visible face details",
+                   "silhouette morphing",
+                   "camera movement",
+                   "hard edges in fog"
+               ],
+    "seed_hint":  "stable",
+    "notes":  "FAZ_1 plan"
 }

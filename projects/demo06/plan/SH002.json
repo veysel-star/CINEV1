@@ -1,25 +1,25 @@
-{
-  "project": "demo06",
-  "shot_id": "SH002",
-  "title": "Leaves and particles - detail",
-  "duration_sec": 3,
-  "fps": 24,
-  "logline": "Yapraklar arasında ışık kırılması ve havadaki partiküller.",
-  "visual_style": "cinematic, realistic, macro detail, shallow depth of field",
-  "environment": "forest close-up, leaves, dust particles, soft bokeh, warm light",
-  "subject": "leaves and small branches, no people",
-  "camera": {
-    "framing": "close-up detail shot",
-    "movement": "gentle lateral slide",
-    "lens_hint": "50mm"
-  },
-  "mood": "intimate, peaceful",
-  "do_not": [
-    "plastic textures",
-    "rubber motion",
-    "oversharpening",
-    "unnatural colors"
-  ],
-  "seed_hint": "stable",
-  "notes": "FAZ_1 plan"
+﻿{
+    "project":  "demo06",
+    "shot_id":  "SH002",
+    "title":  "Leaves and particles - detail",
+    "duration_sec":  10,
+    "fps":  24,
+    "logline":  "Yapraklar arasÄ±nda Ä±ÅŸÄ±k kÄ±rÄ±lmasÄ± ve havadaki partikÃ¼ller.",
+    "visual_style":  "cinematic, realistic, macro detail, shallow depth of field",
+    "environment":  "forest close-up, leaves, dust particles, soft bokeh, warm light",
+    "subject":  "leaves and small branches, no people",
+    "camera":  {
+                   "framing":  "close-up detail shot",
+                   "movement":  "gentle lateral slide",
+                   "lens_hint":  "50mm"
+               },
+    "mood":  "intimate, peaceful",
+    "do_not":  [
+                   "plastic textures",
+                   "rubber motion",
+                   "oversharpening",
+                   "unnatural colors"
+               ],
+    "seed_hint":  "stable",
+    "notes":  "FAZ_1 plan"
 }

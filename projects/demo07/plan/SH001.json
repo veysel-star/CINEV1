@@ -1,6 +1,44 @@
 {
   "shot_id": "SH001",
+  "version": "v0001",
   "duration_sec": 30,
   "fps": 24,
-  "status": "planned"
+  "resolution": "1920x1080",
+  "scene": {
+    "location": "single environment",
+    "time_of_day": "golden hour",
+    "subject": "one clear subject (no crowd)",
+    "action": "continuous action across full 30s (no cuts)",
+    "story_beat": "start -> develop -> finish within one take"
+  },
+  "camera": {
+    "lens_mm": 35,
+    "shot_type": "wide/medium (stable framing)",
+    "movement": "slow tracking OR slow dolly",
+    "stabilization": "tripod/gimbal (no handheld)"
+  },
+  "motion": {
+    "parallax": "subtle, consistent",
+    "speed": "slow",
+    "no_zoom": true,
+    "no_shake": true
+  },
+  "style": {
+    "look": "cinematic, natural color, soft contrast",
+    "grain": "light",
+    "depth_of_field": "moderate",
+    "lighting": "soft directional"
+  },
+  "constraints": {
+    "no_scene_change": true,
+    "no_character_change": true,
+    "no_jumpcuts": true,
+    "avoid_flicker": true,
+    "avoid_warping": true,
+    "avoid_text": true,
+    "avoid_logos": true
+  },
+  "notes": [
+    "If the system cannot generate true 30s continuity, prefer a single 10s clean motion that can be looped seamlessly (but do not do looping in FAZ_2)."
+  ]
 }
